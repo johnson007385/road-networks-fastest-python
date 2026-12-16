@@ -101,6 +101,13 @@ def main():
                         continue
                     count += 1
                     total += cur
+                    if count == n:
+                        # Every node has settled; remaining bucket
+                        # entries are stale duplicates.  Zeroing the
+                        # queue count ends the outer loop after this
+                        # bucket instead of draining them one by one.
+                        queued = 0
+                        break
                     if dense:
                         for e in adj[u]:
                             w = e & 1048575
@@ -149,6 +156,11 @@ def main():
                         continue
                     count += 1
                     total += d
+                    if count == n:
+                        # Every node has settled; whatever stale entries
+                        # remain in the heap can only be discarded, so
+                        # stop instead of popping them all.
+                        break
                     for e2 in adj[u]:
                         nd = d + (e2 & 1048575)
                         v = e2 >> 20
@@ -164,6 +176,10 @@ def main():
                         continue
                     count += 1
                     total += d
+                    if count == n:
+                        # Same early exit as the dense branch above:
+                        # no unsettled node is left to improve.
+                        break
                     for e2 in adj[u]:
                         nd = d + (e2 >> 13)
                         v = e2 & 8191
